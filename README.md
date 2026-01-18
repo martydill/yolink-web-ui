@@ -1,9 +1,10 @@
 # YoLink Web UI
 
-A modern web application for monitoring and managing YoLink IoT devices, built with Go and Svelte, and 99% AI-generated with Cursor! 
+A modern web application for monitoring and managing YoLink IoT devices, built with Go and Svelte, and 99% AI-generated! 
 
-<img width="1213" height="918" alt="Screenshot 2025-09-17 173803" src="https://github.com/user-attachments/assets/65f0f0ab-02ca-4b01-a25f-995dd6803dab" />
-<img width="1212" height="916" alt="Screenshot 2025-09-17 173819" src="https://github.com/user-attachments/assets/c91bf2d6-34b0-4e76-a89a-7b1d39a20e9e" />
+<img width="1917" height="906" alt="image" src="https://github.com/user-attachments/assets/7cd3410b-ff7f-4726-9af0-3525dde23a66"/>
+
+<img width="1902" height="998" alt="image" src="https://github.com/user-attachments/assets/3b4f32c0-7f48-46e9-b1d3-fb42cc0f70bd" />
 
 ## Overview
 
