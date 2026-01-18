@@ -23,6 +23,7 @@
       'windowsensor': 'Window Sensor',
       'vibrationsensor': 'Vibration Sensor',
       'temperaturesensor': 'Temperature Sensor',
+      'thsensor': 'Temperature Sensor',
       'watersensor': 'Water Sensor',
       'smokesensor': 'Smoke Sensor',
       'cosensor': 'CO Sensor',
@@ -100,23 +101,23 @@
   }
 
   function getStatusColor(status) {
-    if (!status || typeof status !== 'string') return 'bg-gray-400';
+    if (!status || typeof status !== 'string') return 'status-warning';
     switch (status.toLowerCase()) {
       case 'online':
       case 'open':
       case 'active':
-        return 'bg-emerald-400';
+        return 'status-online';
       case 'offline':
       case 'closed':
       case 'inactive':
-        return 'bg-red-400';
+        return 'status-offline';
       default:
-        return 'bg-amber-400';
+        return 'status-warning';
     }
   }
 
   function getStatusTextColor(status) {
-    if (!status) return 'text-gray-600';
+    if (!status) return 'text-muted';
     
     // Convert to string and lowercase for comparison
     const statusStr = String(status).toLowerCase();
@@ -128,7 +129,7 @@
         statusStr.includes('no motion') ||
         statusStr.includes('online') ||
         statusStr.includes('active')) {
-      return 'text-emerald-600';
+      return 'text-success';
     }
     
     // Alert/bad states (red)
@@ -138,16 +139,16 @@
         statusStr.includes('motion detected') ||
         statusStr.includes('offline') ||
         statusStr.includes('inactive')) {
-      return 'text-red-600';
+      return 'text-danger';
     }
     
     // Temperature readings or other values (blue)
     if (statusStr.includes('°') || /^\d+/.test(statusStr)) {
-      return 'text-blue-600';
+      return 'text-info';
     }
     
     // Unknown/neutral states (amber)
-    return 'text-amber-600';
+    return 'text-warning';
   }
 
   function getDeviceSpecificState(device, deviceState) {
@@ -187,6 +188,7 @@
     
     // Temperature Sensors
     if (deviceType.includes('temperature') || deviceType.includes('temp')) {
+      if (deviceState?.state?.temperature !== undefined) return `${deviceState.state.temperature}°`;
       if (deviceState?.temperature !== undefined) return `${deviceState.temperature}°`;
       if (device.temperature !== undefined) return `${device.temperature}°`;
       return 'Normal';
@@ -209,6 +211,7 @@
       if (stateObj.leak !== undefined) return stateObj.leak ? 'Leak' : 'No Leak';
       if (stateObj.motion !== undefined) return stateObj.motion ? 'Motion' : 'No Motion';
       if (stateObj.vibration !== undefined) return stateObj.vibration ? 'Vibration' : 'No Vibration';
+      if (stateObj.temperature !== undefined) return `${stateObj.temperature}°`;
       
       return 'Complex State';
     }
@@ -219,12 +222,6 @@
   function formatDateTime(timestamp) {
     if (!timestamp) return 'Unknown';
     return new Date(timestamp).toLocaleString();
-  }
-
-  function getBatteryColor(level) {
-    if (level > 70) return 'text-emerald-600';
-    if (level > 30) return 'text-amber-600';
-    return 'text-red-600';
   }
 
   function getBatteryLevelIcon(level) {
@@ -238,10 +235,10 @@
   }
 
   function getBatteryLevelColor(level) {
-    if (level >= 3) return 'text-emerald-600';
-    if (level >= 2) return 'text-yellow-600';
-    if (level >= 1) return 'text-orange-600';
-    return 'text-red-600';
+    if (level >= 3) return 'text-success';
+    if (level >= 2) return 'text-warning';
+    if (level >= 1) return 'text-info';
+    return 'text-danger';
   }
 
   async function fetchDeviceState() {
@@ -341,7 +338,7 @@
 
 <!-- Modal Backdrop -->
 <div 
-  class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
   on:click={handleBackdropClick}
   on:keydown={handleKeydown}
   role="dialog"
@@ -350,32 +347,30 @@
 >
   <!-- Modal Content -->
   <div 
-    class="bg-white/98 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden border border-white/20 transform transition-all duration-300 scale-100 ring-1 ring-black/5"
+    class="card-strong w-full max-w-4xl max-h-[92vh] overflow-hidden"
     on:click={(e) => e.stopPropagation()}
   >
     <!-- Header -->
-    <div class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 px-6 py-5 text-white relative overflow-hidden">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-400/30 via-transparent to-transparent"></div>
-      <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
-      <div class="relative flex items-center justify-between">
+    <div class="surface-muted px-6 py-5 border-b border-[color:var(--border)]">
+      <div class="flex items-center justify-between">
         <div class="flex items-center space-x-4">
-          <div class="text-4xl drop-shadow-lg">{getDeviceIcon(device.type)}</div>
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center bg-[color:var(--accent)] text-white shadow-lg">
+            <span class="text-2xl">{getDeviceIcon(device.type)}</span>
+          </div>
           <div>
-            <h2 id="modal-title" class="text-2xl font-bold">{device.name}</h2>
-            <p class="text-white/70 text-base">{formatDeviceType(device.type)}</p>
-            <div class="flex items-center space-x-2 mt-1">
-              <div class="flex items-center space-x-1">
-                <div class="w-2 h-2 rounded-full {getStatusColor(deviceState?.online ? 'online' : 'offline')} ring-1 ring-white/30"></div>
-                <span class="text-sm text-white/80">
-                  {deviceState?.online ? 'Online' : 'Offline'}
-                </span>
-              </div>
+            <h2 id="modal-title" class="text-2xl font-semibold">{device.name}</h2>
+            <p class="text-soft text-sm">{formatDeviceType(device.type)}</p>
+            <div class="flex items-center space-x-2 mt-2">
+              <div class="status-dot w-2 h-2 {getStatusColor(deviceState?.online ? 'online' : 'offline')}"></div>
+              <span class="text-xs text-soft">
+                {deviceState?.online ? 'Online' : 'Offline'}
+              </span>
             </div>
           </div>
         </div>
         <button
           on:click={handleClose}
-          class="p-2 hover:bg-white/20 rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white/50"
+          class="btn-ghost rounded-sm px-3 py-2 transition"
           aria-label="Close modal"
           type="button"
         >
@@ -387,31 +382,27 @@
     </div>
 
     <!-- Content -->
-    <div class="p-4 max-h-[calc(92vh-140px)] overflow-y-auto bg-gradient-to-b from-gray-50/50 to-white">
+    <div class="p-5 max-h-[calc(92vh-140px)] overflow-y-auto">
       {#if loading}
         <div class="flex flex-col items-center justify-center py-8">
-          <div class="relative">
-            <div class="w-12 h-12 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
-            <div class="absolute inset-0 flex items-center justify-center">
-              <div class="w-6 h-6 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-full animate-pulse"></div>
-            </div>
-          </div>
-          <p class="mt-4 text-gray-600">Loading device state...</p>
+          <div class="w-12 h-12 border-4 border-[color:var(--border-strong)] border-t-[color:var(--accent)] rounded-full animate-spin"></div>
+          <p class="mt-4 text-soft">Loading device state...</p>
         </div>
       {:else if error}
-        <div class="bg-gradient-to-br from-red-50 to-orange-50 border border-red-200/60 rounded-xl p-4 shadow-lg">
+        <div class="card p-5">
           <div class="flex items-start space-x-3">
-            <div class="w-8 h-8 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center flex-shrink-0">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-sm flex items-center justify-center bg-[color:var(--danger)] text-white flex-shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </div>
             <div class="flex-1">
-              <h3 class="text-lg font-semibold text-red-800 mb-2">Error Loading Device State</h3>
-              <p class="text-red-700 mb-3 text-sm">{error}</p>
+              <h3 class="text-lg font-semibold text-[color:var(--danger)] mb-2">Error Loading Device State</h3>
+              <p class="text-soft mb-3 text-sm">{error}</p>
               <button
                 on:click={fetchDeviceState}
-                class="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-2 rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-200 text-sm font-medium"
+                class="btn-ghost px-4 py-2 rounded-sm transition text-sm"
+                type="button"
               >
                 Try Again
               </button>
@@ -422,55 +413,55 @@
         <!-- Device Information Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
           <!-- Basic Info Card -->
-          <div class="bg-gradient-to-br from-blue-50/80 via-indigo-50/60 to-purple-50/40 rounded-2xl p-4 border border-blue-200/30 shadow-lg backdrop-blur-sm">
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-              <div class="w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-2">
-                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="card p-4">
+            <h3 class="text-base font-semibold mb-3 flex items-center">
+              <div class="w-8 h-8 rounded-sm flex items-center justify-center bg-[color:var(--accent-soft)] text-[color:var(--accent)] mr-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </div>
               Device Information
             </h3>
-            <div class="space-y-1">
-              <div class="flex justify-between items-center py-1 border-b border-gray-200/50">
-                <span class="text-gray-600 text-sm">Model</span>
-                <span class="font-medium text-gray-900 bg-white/60 px-2 py-0.5 rounded text-sm">{device.modelName}</span>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center py-1 border-b border-[color:var(--border)]">
+                <span class="text-soft text-sm">Model</span>
+                <span class="font-medium text-sm">{device.modelName}</span>
               </div>
-              <div class="flex justify-between items-center py-1 border-b border-gray-200/50">
-                <span class="text-gray-600 text-sm">Device ID</span>
-                <span class="font-medium text-gray-900 bg-white/60 px-2 py-0.5 rounded text-sm">{device.deviceId}</span>
+              <div class="flex justify-between items-center py-1 border-b border-[color:var(--border)]">
+                <span class="text-soft text-sm">Device ID</span>
+                <span class="font-medium text-sm">{device.deviceId}</span>
               </div>
               <div class="flex justify-between items-center py-1">
-                <span class="text-gray-600 text-sm">Type</span>
-                <span class="font-medium text-gray-900 bg-white/60 px-2 py-0.5 rounded text-sm">{formatDeviceType(device.type)}</span>
+                <span class="text-soft text-sm">Type</span>
+                <span class="font-medium text-sm">{formatDeviceType(device.type)}</span>
               </div>
             </div>
           </div>
 
           <!-- Status Card -->
-          <div class="bg-gradient-to-br from-emerald-50/80 via-green-50/60 to-teal-50/40 rounded-2xl p-4 border border-emerald-200/30 shadow-lg backdrop-blur-sm">
-            <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-              <div class="w-6 h-6 bg-gradient-to-r from-emerald-500 to-green-600 rounded-lg flex items-center justify-center mr-2">
-                <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="card p-4">
+            <h3 class="text-base font-semibold mb-3 flex items-center">
+              <div class="w-8 h-8 rounded-sm flex items-center justify-center bg-[color:var(--accent-soft)] text-[color:var(--success)] mr-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </div>
               Status & Power
             </h3>
-            <div class="space-y-1">
-              <div class="flex justify-between items-center py-1 border-b border-gray-200/50">
-                <span class="text-gray-600 text-sm">Connection</span>
-                <div class="flex items-center space-x-2 bg-white/60 px-2 py-0.5 rounded">
-                  <div class="w-2 h-2 rounded-full {getStatusColor(deviceState?.online ? 'online' : 'offline')} ring-1 ring-white"></div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center py-1 border-b border-[color:var(--border)]">
+                <span class="text-soft text-sm">Connection</span>
+                <div class="flex items-center space-x-2">
+                  <div class="status-dot w-2 h-2 {getStatusColor(deviceState?.online ? 'online' : 'offline')}"></div>
                   <span class="font-medium {getStatusTextColor(deviceState?.online ? 'online' : 'offline')} text-sm">
                     {deviceState?.online ? 'Online' : 'Offline'}
                   </span>
                 </div>
               </div>
               {#if deviceState}
-                <div class="flex justify-between items-center py-1 border-b border-gray-200/50">
-                  <span class="text-gray-600 text-sm">State</span>
-                  <span class="font-medium {getStatusTextColor(String(getDeviceSpecificState(device, deviceState)).toLowerCase())} bg-white/60 px-2 py-0.5 rounded text-sm">
+                <div class="flex justify-between items-center py-1 border-b border-[color:var(--border)]">
+                  <span class="text-soft text-sm">State</span>
+                  <span class="font-medium {getStatusTextColor(String(getDeviceSpecificState(device, deviceState)).toLowerCase())} text-sm">
                     {getDeviceSpecificState(device, deviceState)}
                   </span>
                 </div>
@@ -479,8 +470,8 @@
                 {@const batteryLevel = deviceState.state?.battery || deviceState.battery || deviceState.batteryLevel || deviceState.power || 0}
                 {@const batteryPercentage = Math.round((batteryLevel / 4) * 100)}
                 <div class="flex justify-between items-center py-1">
-                  <span class="text-gray-600 text-sm">Battery</span>
-                  <div class="flex items-center space-x-2 bg-white/60 px-2 py-0.5 rounded">
+                  <span class="text-soft text-sm">Battery</span>
+                  <div class="flex items-center space-x-2">
                     <span class="text-lg">{getBatteryLevelIcon(batteryLevel)}</span>
                     <div class="flex flex-col items-end">
                       <span class="font-bold {getBatteryLevelColor(batteryLevel)} text-sm">
@@ -496,14 +487,15 @@
 
         <!-- Detailed State Information -->
         {#if deviceState}
-          <div class="bg-gradient-to-br from-slate-50/80 via-gray-50/60 to-zinc-50/40 rounded-2xl p-4 border border-slate-200/30 shadow-lg backdrop-blur-sm">
+          <div class="card p-4">
             <button 
               on:click={() => rawDataExpanded = !rawDataExpanded}
-              class="w-full flex items-center justify-between text-lg font-semibold text-gray-800 mb-3 hover:text-gray-600 transition-colors duration-200"
+              class="w-full flex items-center justify-between text-base font-semibold hover:text-soft transition-colors duration-200"
+              type="button"
             >
               <div class="flex items-center">
-                <div class="w-6 h-6 bg-gradient-to-r from-slate-600 to-gray-700 rounded-lg flex items-center justify-center mr-2">
-                  <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-8 h-8 rounded-sm flex items-center justify-center bg-[color:var(--bg-muted)] text-[color:var(--text)] mr-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                   </svg>
                 </div>
@@ -514,70 +506,31 @@
               </svg>
             </button>
             {#if rawDataExpanded}
-              <div class="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-white/60 shadow-sm">
-                <div class="bg-slate-900 text-green-400 rounded-lg p-4 max-w-full overflow-x-auto">
-                  <pre class="text-xs font-mono whitespace-pre-wrap">
-                    {JSON.stringify(
-                      Object.fromEntries(
-                        Object.entries(deviceState).filter(([key]) => 
-                          !['deviceId', 'online', 'reportAt'].includes(key)
-                        )
-                      ), 
-                      null, 
-                      2
-                    )}
-                  </pre>
-                </div>
+              <div class="mt-4 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-muted)] p-4">
+                <pre class="text-xs font-mono whitespace-pre-wrap text-[color:var(--text)]">
+{JSON.stringify(
+  Object.fromEntries(
+    Object.entries(deviceState).filter(([key]) => 
+      !['deviceId', 'online', 'reportAt'].includes(key)
+    )
+  ), 
+  null, 
+  2
+)}
+                </pre>
               </div>
             {/if}
           </div>
         {/if}
 
         <!-- Real-time Updates Indicator -->
-        <div class="mt-4 flex items-center justify-center">
-          <div class="flex items-center space-x-2 bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-1 rounded-full border border-emerald-200/50">
-            <div class="w-2 h-2 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full animate-pulse"></div>
-            <span class="text-xs font-medium text-emerald-700">Real-time updates enabled</span>
+        <div class="mt-5 flex items-center justify-center">
+          <div class="flex items-center space-x-2 px-3 py-1 rounded-full border border-[color:var(--border)] bg-[color:var(--bg-muted)]">
+            <div class="w-2 h-2 status-online rounded-full animate-pulse"></div>
+            <span class="text-xs font-medium text-soft">Real-time updates enabled</span>
           </div>
         </div>
       {/if}
     </div>
   </div>
 </div>
-
-<style>
-  /* Smooth entrance animation */
-  @keyframes modalEnter {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
-
-  .modal-content {
-    animation: modalEnter 0.3s ease-out;
-  }
-
-  /* Custom scrollbar for the modal content */
-  .overflow-y-auto::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .overflow-y-auto::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 3px;
-  }
-
-  .overflow-y-auto::-webkit-scrollbar-thumb {
-    background: linear-gradient(45deg, #6366f1, #8b5cf6);
-    border-radius: 3px;
-  }
-
-  .overflow-y-auto::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(45deg, #4f46e5, #7c3aed);
-  }
-</style>
