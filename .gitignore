@@ -11,6 +11,7 @@
 
 # Svelte
 frontend/node_modules/
+frontend/dist/
 .DS_Store
 *.log
 npm-debug.log*
