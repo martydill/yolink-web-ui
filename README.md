@@ -2,9 +2,9 @@
 
 A modern web application for monitoring and managing YoLink IoT devices, built with Go and Svelte, and 99% AI-generated! 
 
-<img width="1917" height="906" alt="image" src="https://github.com/user-attachments/assets/7cd3410b-ff7f-4726-9af0-3525dde23a66"/>
+![Device overview in light mode](docs/screenshots/devices-light.png)
 
-<img width="1902" height="998" alt="image" src="https://github.com/user-attachments/assets/3b4f32c0-7f48-46e9-b1d3-fb42cc0f70bd" />
+![Device details panel in dark mode](docs/screenshots/device-details-dark.png)
 
 ## Overview
 
